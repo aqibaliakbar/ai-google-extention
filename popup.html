@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TextCraft AI</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 320px;
+        background: #1e1e1e;
+        color: #e0e0e0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        padding: 0;
+      }
+
+      .header {
+        background: #2d2d2d;
+        padding: 16px 18px;
+        border-bottom: 1px solid #3d3d3d;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .header-icon {
+        width: 32px;
+        height: 32px;
+        background: white;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+      }
+
+      .header-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .header-title {
+        flex: 1;
+      }
+
+      .header-title h1 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+
+      .header-title p {
+        font-size: 11px;
+        color: #a0a0a0;
+      }
+
+      .api-key-section {
+        padding: 20px 18px;
+        border-bottom: 1px solid #3d3d3d;
+      }
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 8px;
+      }
+
+      .section-desc {
+        font-size: 13px;
+        color: #b0b0b0;
+        margin-bottom: 16px;
+        line-height: 1.4;
+      }
+
+      .api-key-input-group {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .api-key-input {
+        flex: 1;
+        background: #2d2d2d;
+        border: 1px solid #3d3d3d;
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: #e0e0e0;
+        font-size: 13px;
+        font-family: "Courier New", monospace;
+        transition: all 0.2s;
+      }
+
+      .api-key-input:focus {
+        outline: none;
+        border-color: #4a9eff;
+        background: #333333;
+      }
+
+      .api-key-input::placeholder {
+        color: #666666;
+      }
+
+      .toggle-visibility-btn {
+        background: #2d2d2d;
+        border: 1px solid #3d3d3d;
+        border-radius: 6px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.2s;
+      }
+
+      .toggle-visibility-btn:hover {
+        background: #3d3d3d;
+        border-color: #4d4d4d;
+      }
+
+      .save-btn {
+        width: 100%;
+        background: #4a9eff;
+        border: none;
+        border-radius: 6px;
+        padding: 10px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .save-btn:hover {
+        background: #3a8eef;
+      }
+
+      .save-btn:active {
+        transform: scale(0.98);
+      }
+
+      .api-key-status {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        text-align: center;
+        display: none;
+      }
+
+      .api-key-status.success {
+        display: block;
+        background: #1a4d2e;
+        border: 1px solid #2d7a4f;
+        color: #4ade80;
+      }
+
+      .api-key-status.error {
+        display: block;
+        background: #4d1a1a;
+        border: 1px solid #7a2d2d;
+        color: #f87171;
+      }
+
+      .help-section {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #3d3d3d;
+      }
+
+      .help-text {
+        font-size: 12px;
+        color: #b0b0b0;
+        line-height: 1.6;
+        margin-bottom: 12px;
+      }
+
+      .help-text:last-child {
+        margin-bottom: 0;
+      }
+
+      .help-link {
+        color: #4a9eff;
+        text-decoration: none;
+      }
+
+      .help-link:hover {
+        text-decoration: underline;
+      }
+
+      .status-section {
+        padding: 18px;
+        border-bottom: 1px solid #3d3d3d;
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        background: #2d2d2d;
+        border-radius: 6px;
+        border: 1px solid #3d3d3d;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #10b981;
+        animation: pulse 2s infinite;
+      }
+
+      .status-dot.inactive {
+        background: #6d6d6d;
+        animation: none;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .status-text {
+        flex: 1;
+      }
+
+      .status-text strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 2px;
+      }
+
+      .status-text span {
+        font-size: 11px;
+        color: #a0a0a0;
+      }
+
+      .toggle-btn {
+        background: #0f62fe;
+        color: white;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .toggle-btn:hover {
+        background: #0353e9;
+      }
+
+      .toggle-btn.inactive {
+        background: #3d3d3d;
+        color: #a0a0a0;
+      }
+
+      .toggle-btn.inactive:hover {
+        background: #4d4d4d;
+      }
+
+      .features-section {
+        padding: 18px;
+      }
+
+      .features-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #a0a0a0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+      }
+
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: #2d2d2d;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        border: 1px solid #3d3d3d;
+      }
+
+      .feature-icon {
+        width: 28px;
+        height: 28px;
+        background: #3d3d3d;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .feature-text {
+        flex: 1;
+      }
+
+      .feature-text strong {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 2px;
+      }
+
+      .feature-text span {
+        font-size: 10px;
+        color: #a0a0a0;
+      }
+
+      .footer {
+        padding: 14px 18px;
+        background: #2d2d2d;
+        border-top: 1px solid #3d3d3d;
+        text-align: center;
+      }
+
+      .footer-text {
+        font-size: 10px;
+        color: #6d6d6d;
+      }
+
+      .footer-link {
+        color: #0f62fe;
+        text-decoration: none;
+        margin-left: 4px;
+      }
+
+      .footer-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-icon">
+        <img src="icon48.png" alt="AI Assistant" />
+      </div>
+      <div class="header-title">
+        <h1>TextCraft AI</h1>
+        <p>Version 1.0.0</p>
+      </div>
+    </div>
+
+    <div class="api-key-section">
+      <div class="section-title">🔑 OpenAI API Key</div>
+      <p class="section-desc">
+        Enter your OpenAI API key to use this extension
+      </p>
+
+      <div class="api-key-input-group">
+        <input
+          type="password"
+          id="apiKeyInput"
+          class="api-key-input"
+          placeholder="sk-proj-..."
+        />
+        <button
+          class="toggle-visibility-btn"
+          id="toggleVisibility"
+          title="Show/Hide API Key"
+        >
+          👁️
+        </button>
+      </div>
+
+      <button class="save-btn" id="saveApiKey">Save API Key</button>
+
+      <div class="api-key-status" id="apiKeyStatus"></div>
+
+      <div class="help-section">
+        <p class="help-text">
+          <strong>Don't have an API key?</strong><br />
+          Get one from
+          <a
+            href="https://platform.openai.com/api-keys"
+            target="_blank"
+            class="help-link"
+            >OpenAI Platform</a
+          >
+        </p>
+        <p class="help-text">
+          <strong>Why do I need this?</strong><br />
+          This extension uses OpenAI's GPT-4 to improve your writing. Your API
+          key is stored locally and never shared.
+        </p>
+      </div>
+    </div>
+
+    <div class="status-section">
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <div class="status-text">
+          <strong id="statusTitle">Extension Active</strong>
+          <span id="statusDesc">Ready to assist on any text field</span>
+        </div>
+        <button class="toggle-btn" id="toggleBtn">Disable</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="footer-text">
+        Version 1.0.0 •
+        <a href="#" class="footer-link" id="helpLink">Learn More</a>
+      </p>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
